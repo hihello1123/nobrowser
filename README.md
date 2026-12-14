@@ -1,10 +1,12 @@
-# dialup-bbs
+# dialup-bbs (NoBrowser)
 
-> 브라우저 없이 **오직 SSH 터미널(`ssh -p 2222`)로만 접속**하는 레트로 PC통신 감성 커뮤니티 서버
+> **English** | [한국어](README.ko.md)
 
-90년대 PC통신(하이텔·나우누리)의 순수 라인 CLI(`go <채널ID>`)에, 디시인사이드 마이너 갤러리처럼 **누구나 직접 채널을 개설해 주딱(방장)·파딱(부관리자)으로 운영**할 수 있는 오픈소스 Go 서버입니다.
+> A retro dial-up style community server accessible **exclusively over SSH (`ssh -p 2222`) — no web browser required.**
 
-HTTP/웹 포트를 열지 않기 때문에 브라우저 접속과 검색엔진 노출이 전혀 없는 비밀 아지트처럼 동작하지만, 기본 SSH 클라이언트만 있으면 별도 프로그램 설치 없이 누구나 바로 접속할 수 있습니다.
+Inspired by 1990s dial-up BBS systems (`go <channel>` line CLI) combined with user-created, self-moderated topic channels where **anyone can create a channel and manage it as Owner/Moderator**.
+
+Because the server exposes **zero HTTP/web ports**, it stays invisible to search engines, web crawlers, and web spam bots — acting like a quiet terminal hideout that anyone can still join instantly using their built-in `ssh` client.
 
 ```text
 ATZ
@@ -13,122 +15,115 @@ ATDT 01410...
 CONNECT 56000 / V.90
 
 ==========================================================
-   [ DIALUP-BBS ]  터미널 전용 커뮤니티 v0.3
-   접속자: 앨리스 (@alice)  |  접속중: 3명  |  화면: 80 cols
+   [ DIALUP-BBS ]  Terminal-Only Community v0.3
+   User: Alice (@alice)  |  Online: 3  |  Screen: 80 cols
 ==========================================================
-  1. 채널 목록                  2. 채널 검색
-  3. 새 채널 개설               4. 전체 실시간 광장
-  5. 현재 접속자                6. 설정 (닉네임/테마/출력/언어/기기)
+  1. Channel Directory          2. Search Channels
+  3. Create Channel             4. Public Live Chat
+  5. Online Users               6. Settings (Nick/Theme/Output/Lang/Key)
 
-  [인기 게시글] (#번호 입력으로 바로 읽기)
-  #12 [/dev] SSH 키 자동 로그인 너무 편하네요 (★5)
+  [Popular Posts] (Enter #num to read)
+  #12 [/dev] SSH key auto-login feels so clean (★5)
 ----------------------------------------------------------
-  #번호 | find | my | dm | room | chat @ID | go <채널> | lang | logout | h | x
-선택 >> go dev
+  #num | find | my | dm | room | chat @ID | go <ch> | lang | logout | h | x
+Select >> go dev
 ```
 
-## 왜 `dialup-bbs` 인가요? (핵심 장점)
+## Why `dialup-bbs`?
 
-- **1. 노브라우저 · 검색엔진 비노출 (진짜 폐쇄형 아지트)**: HTTP/웹 포트를 아예 열지 않아 Google 검색 색인, 웹 크롤러, 무차별 웹 스팸 봇, 광고·트래커가 붙지 않습니다.
-- **2. 설치 없는 즉시 접속**: Windows(PowerShell), macOS, Linux 어디서나 OS 기본 내장 `ssh` 명령 한 줄이면 곧바로 커뮤니티에 입장합니다.
-- **3. SSH 종단간 암호화 + OS 쉘 탈취 차단**: 모든 통신은 SSH로 암호화되며, 서버는 `/bin/sh` 같은 OS 쉘을 띄우지 않고 Go 코드가 SSH 채널을 직접 처리하므로 쉘 탈출(Shell Escape) 경로가 없습니다.
-- **4. 초경량 단일 바이너리 & 압도적인 유지비 절감**: Pure Go + 내장 SQLite(`modernc.org/sqlite`) 단일 바이너리 구조라 외부 DB, Nginx, Node 런타임 없이 저사양 VPS(또는 홈서버) 하나에 가볍게 띄워 운영할 수 있습니다.
-- **5. 비회원 1초 입장 + SSH 키 1:N 자동 로그인**: 처음 온 사람은 `Enter`/`guest`로 가입 없이 즉시 구경하고, 회원은 로컬 SSH 키(`1:N` PC 연동)로 다음부터 비밀번호 입력 없이 바로 로그인됩니다.
-- **6. 자율 채널(주딱/파딱) + 운영 안전장치 기본 내장**: 유저 누구나 채널을 열어 주딱·파딱으로 자치 운영할 수 있고, 동시에 개인정보(주민/휴대폰 번호) 자동 차단·금칙어·도배 방지·누적 신고 차단·1인 운영자 대시보드(`/admin`)·선택적 `AES-256-GCM` 감사 로그까지 한 번에 갖추고 있습니다.
-- **7. 오픈소스 다국어 지원 (`MIT`)**: `embed.FS` 기반 JSON 로케일(`ko` / `en` / `ja` 기본 내장)로 실행 중 `lang` 전환이 가능하고, 새 언어 JSON 파일만 추가하면 다국어 확장이 끝납니다.
+- **1. No Browser · No Search Indexing**: No HTTP port is opened — zero search-engine scraping, web spam bots, popups, or ad trackers.
+- **2. Zero-Install Access**: Anyone on Windows (PowerShell), macOS, or Linux can connect in one command with their built-in `ssh` client.
+- **3. End-to-End SSH Encryption + No OS Shell Escape**: All traffic is encrypted via SSH, and the Go server handles SSH channels directly without spawning `/bin/sh` or any system shell.
+- **4. Ultra-Lightweight Single Binary**: Powered by Pure Go + embedded SQLite (`modernc.org/sqlite`) with no CGO, external database, or web server required — runs comfortably on a low-cost VPS or home server.
+- **5. 1-Second Guest Browsing + Passwordless SSH Key Auto-Login (`1:N` PCs)**: Visitors can jump in with `Enter` / `guest`, while members enjoy automatic SSH public-key login across multiple machines via one-time `link` codes.
+- **6. Self-Moderated Channels + Built-In Safety Tools**: Users can open and moderate their own channels, backed by server-wide PII blocking, spam keyword filters, flood/duplicate guards, report-threshold bans, a single-owner `/admin` console, and optional `AES-256-GCM` audit logs.
+- **7. Extensible Multi-Language Support (`MIT`)**: Ships with embedded JSON locales (`ko`, `en`, `ja`) via `embed.FS` and runtime `lang` switching — adding a new language only requires dropping in one JSON file.
 
-## 커뮤니티 사용 가이드 (어떻게 쓰면 좋을까?)
+## Community Usage Guide
 
-### 1. 처음 접속하기 (10초 시작)
+### 1. Connect in 10 Seconds
 
-터미널(PowerShell, iTerm2, Linux/macOS Terminal 등)에서 서버 주소로 접속합니다.
+Open your terminal (PowerShell, iTerm2, Linux/macOS Terminal, etc.) and connect:
 
 ```bash
-ssh -p 2222 <서버_주소>
+ssh -p 2222 <server-host>
 ```
 
-- **바로 둘러보기 (비회원)**: `Enter` 또는 `guest` 입력 → 임시 닉네임으로 채널 글 읽기, 실시간 채팅 참여가 가능합니다.
-- **내 계정 만들기 (회원)**: `join` 입력 → ID/비밀번호/닉네임을 만들면 글·댓글 작성, 추천, 1:1 쪽지, 채널 개설이 가능하며, 로컬 SSH 공개키(`~/.ssh/id_ed25519.pub`)가 있으면 **다음 접속부터 비밀번호 없이 자동 로그인**됩니다.
-- **새 PC에서 기존 계정 연동**: 기존 PC에서 `6 → 4 → code` 로 1회용 연동 코드를 발급받은 뒤, 새 PC 로그인 화면에서 `link <코드>` 를 입력하면 여러 PC(`1:N`)에서 모두 자동 로그인됩니다.
-- **접속 전 언어 전환**: 로그인 화면에서 `lang en` 또는 `lang ja` (또는 `lang` 입력 후 선택)로 화면 언어를 바꿀 수 있으며, 로그인한 회원은 설정한 언어가 DB에 저장됩니다.
+- **Browse as Guest**: Press `Enter` or type `guest` to browse channels and join live chat immediately with a temporary nickname.
+- **Create an Account**: Type `join` to register an ID, password, and nickname. If your machine has a local SSH public key (e.g., `~/.ssh/id_ed25519.pub`), future connections **log you in automatically without a password**.
+- **Link Additional PCs (`1:N`)**: On your primary machine, go to `6 → 4 → code` to generate a one-time link code, then type `link <code>` on the login screen of your new machine.
+- **Switch Language Anytime**: Type `lang en`, `lang ko`, or `lang ja` (or just `lang` to pick interactively) on the login screen, in the Main Plaza, or in Settings (`6 → 5`). Member preferences are saved in SQLite.
 
-### 2. 상황별 활용 시나리오
+### 2. Everyday Workflows
 
-- **글 읽고 소통하기**
-  - 메인 광장에서 인기글·최신글 번호가 보이면 `#<글번호>`(예: `#12`)를 입력해 바로 읽습니다.
-  - 특정 게시판으로 이동하려면 `go <채널ID>`(예: `go dev`) 또는 `1`(채널 목록)을 사용합니다.
-  - 게시판에서 `w` 로 글을 쓰고 마지막 줄에 `.` 만 입력하면 등록되며, 글 상세에서 `u`(추천), `c`(댓글), `find <검색어>`(검색), `my`(내가 쓴 글·댓글 모아보기)를 쓸 수 있습니다.
-- **내 채널 개설 & 주딱/파딱 운영**
-  - 메인 광장 `3` 에서 새 채널(갤러리)을 열면 개설자가 **주딱**이 됩니다.
-  - 채널 안에서 `/manage` 로 **파딱**(부관리자)을 임명/해제하고, `/notice <글번호>` 로 공지를 고정하며, `/del <글번호>` · `/ban <@ID|글번호>` 로 채널 질서를 직접 관리할 수 있습니다.
-- **실시간 대화 & 비밀방 / 1:1 소통**
-  - **전체 실시간 광장**: 메인에서 `4` 를 입력하면 접속자 전체와 채팅할 수 있습니다.
-  - **채널 전용 대화방**: 채널 게시판 안에서 `chat` 을 입력하면 해당 주제 전용 채팅방으로 입장합니다.
-  - **초대코드 비밀 대화방**: 광장에서 `room` 을 눌러 랜덤 초대코드(선택적 비밀번호 포함)로 비밀방을 열고, 지인에게 `room <초대코드>` 를 알려줘 비공개 대화를 나눌 수 있습니다.
-  - **1:1 실시간 방 & 쪽지**: 회원끼리는 광장에서 `chat @상대ID` 로 1:1 실시간 대화방에 들어가거나, `dm` / `msg @상대ID <내용>` 으로 비동기 쪽지를 보낼 수 있습니다.
-- **내 취향대로 커스터마이징 (`6` 설정)**
-  - `1` 닉네임 변경 / `2` 컬러 테마(하이텔 블루 · 터미널 그린 · 모노) / `3` 출력 방식(즉시 출력 · 90년대 모뎀 타자기 좌라라락 출력) / `4` SSH 공개키 기기 관리 / `5` UI 언어 변경(`ko` / `en` / `ja`)
+- **Reading & Posting**
+  - In the Main Plaza, type `#<post-id>` (e.g., `#12`) to jump straight into a popular or recent post.
+  - Enter a channel with `go <channel-id>` (e.g., `go dev`) or `1` (Channel Directory).
+  - Inside a board, type `w` to compose a post (end with `.` on its own line to publish), `u` to upvote, `c` to comment, `find <keyword>` to search, and `my` to review your posts and comments.
+- **Creating & Moderating Your Own Channel**
+  - Select `3` in the Main Plaza to create a channel and become its **Channel Owner**.
+  - Inside your channel, use `/manage` to appoint/remove **Moderators**, `/notice <id>` to pin announcements, `/del <id>` to delete posts, and `/ban <@user|post-id>` to ban disruptive users from your channel.
+- **Real-Time Chat, Secret Rooms & 1:1 DMs**
+  - **Public Plaza Chat**: Press `4` in the Main Plaza to chat with everyone online.
+  - **Channel Chat**: Type `chat` inside any channel board to join that channel's dedicated chat room.
+  - **Invite-Code Secret Rooms**: Type `room` in the Main Plaza to create a private room with a random invite code (and optional password), and share `room <code>` with friends.
+  - **1:1 Live Chat & Async DMs**: Members can start a live 1:1 room with `chat @username`, or send asynchronous direct messages via `dm` / `msg @username <message>`.
+- **Personalizing Your Terminal (`6` Settings)**
+  - `1` Nickname · `2` Color Theme (Hitel Blue / Terminal Green / Mono) · `3` Output Mode (Instant / 90s Dial-up Typewriter) · `4` Linked SSH Devices · `5` UI Language (`ko` / `en` / `ja`)
 
-### 3. 이런 커뮤니티에 잘 어울립니다
+### 3. Great Use Cases
 
-- **개발자·보안·리눅스 동호회 비밀 아지트**: 웹 링크나 검색 노출 없이, 터미널을 켜고 일하는 사람들끼리 가볍게 띄워놓고 수다 떠는 공간
-- **사내·스터디·동아리 폐쇄형 게시판**: 도메인/웹 프론트 구축 없이 단일 바이너리 하나와 SSH 포트만으로 5분 만에 사설 커뮤니티 오픈
-- **레트로 PC통신 감성 체험 서버**: 56K 모뎀 인트로와 타자기 출력 모드, `#번호` 점프 명령어 감성을 즐기는 커뮤니티
+- **Developer / Linux / Security Hangouts**: A distraction-free, terminal-native hangout with no web links or search indexing.
+- **Private Team, Study Group, or Club Boards**: Spin up a self-contained community in minutes using a single binary and one SSH port.
+- **Retro BBS & International Text Communities**: Classic 56K modem intro, typewriter output mode, `#id` jump navigation, and built-in multi-language switching.
 
-### 4. 서버 운영자(Owner) 빠른 시작
+### 4. Server Owner Quick Start
 
-- `.env` 파일에 `BBS_OWNER_ADMIN=본인계정ID` 를 지정하고 서버를 띄운 뒤 해당 ID로 접속하면, 메인 광장에 **`0. [운영자 전용 관리 페이지]`**가 나타납니다.
-- 운영자 전용 페이지(`0` 또는 `/admin`)에서 최근 신고 대기열 검토, 스팸 금칙어 등록/삭제, 게시글 임시조치(블라인드)·강제 삭제, 전체 차단(Global Ban) 해제, 실시간 접속자 강제 종료(Kick), 암호화 감사 로그 현황을 직접 관리할 수 있습니다.
+- Set `BBS_OWNER_ADMIN=<your-account-id>` in `.env` and start the server.
+- When logged in as that account, **`0. [Admin Console]`** appears in the Main Plaza (also reachable via `/admin`) with dashboard stats, report queue actions, spam blocklist management, post blind/delete, global bans, live session kick, and audit log status.
 
 ---
 
-## 주요 기능
+## Core Features
 
-- **SSH 전용 순수 라인 CLI**: `golang.org/x/crypto/ssh` + 한글 2컬럼 백스페이스 대응 입력기 (`go-runewidth`)
-- **비회원(`guest`) + 회원(`join`) + SSH 키 자동 로그인 (`계정 1 : N PC`)**:
-  - 회원가입 없이 `Enter` 또는 `guest`로 즉시 입장 (유동닉 `익명(xxxx)`)
-  - **SSH 공개키 자동 인증**: `~/.ssh/id_ed25519` 등 SSH 키가 있는 PC는 접속 즉시 비밀번호 없이 자동 로그인 (`1 PC = 1 계정` 종속, `6 → 4`에서 1회용 코드 발급으로 여러 PC 연동 가능)
-  - SSH 키가 없는 환경도 ID/PW(`bcrypt`)로 이용 가능 + 5회 실패 5분 잠금 · 점진 백오프 · 타이밍 공격 방어 · IP당 동시접속 제한 적용
-- **자율 채널 & 주딱/파딱 관리**:
-  - 누구나 새 채널(갤러리) 개설 → 개설자가 **주딱**
-  - 주딱: 채널 소개 수정, 공지 고정(`/notice`), 글/댓글 삭제(`/del`), 파딱 임명/해제(`/manage`), 채널 차단(`/ban`)
-  - 파딱: 공지 고정, 글/댓글 삭제, 채널 차단
-- **채널별 실시간 대화방, 비밀방 & 1:1 DM**: Go Goroutine + Channel + `select` 기반 Hub (`/who`, `/rooms`, `/join`, `/mkroom`, `/invite`, `/report`, `/leave`) + 1:1 쪽지함(`dm`)
-- **다국어 지원 (`embed.FS` JSON i18n)**: 한국어(`ko`), 영어(`en`), 일본어(`ja`) 기본 내장 및 JSON 파일 추가로 손쉬운 언어 확장
-- **2단계 차단 & 어뷰징 방지**:
-  - **채널 차단**: 주딱/파딱이 해당 채널에서만 출입·작성 제한
-  - **전체 차단**: 서로 다른 N명에게 누적 신고 시 서버 전체 기간제 자동 차단 (`HMAC-SHA256` IP 해시, **원본 IP 미저장**)
-  - **도배·개인정보 자동 방어**: 글·댓글·채팅 Sliding Window Rate Limiter, 연속 동일 도배 차단, 주민/휴대폰 번호 등 개인정보 및 금칙어 필터
-- **커뮤니티 운영·법적 대응 옵션**:
-  - **약관/개인정보처리방침(`policy`)**: 로그인 화면 및 광장에서 열람 가능, 운영자 연락처(`BBS_OPERATOR_CONTACT`) 표시
-  - **서버 단독 운영자 전용 페이지(`0` / `/admin`, `/blind`)**: 1인 운영자(`BBS_OWNER_ADMIN`) 전용 대시보드
-  - **암호화 감사 로그(선택)**: `BBS_AUDIT_LOG_ENABLED=true` 시 접속/작성 IP를 `AES-256-GCM` 암호화 보관 후 90일 경과 시 자동 파기 (복호화는 서버 호스트 오프라인 CLI `--audit-export` 전용)
-- **단일 바이너리 & SQLite 영속 저장**: Pure Go SQLite(`modernc.org/sqlite`) 사용으로 CGO/GCC 없이 빌드 가능
+- **SSH-Only Line CLI**: Built on `golang.org/x/crypto/ssh` with full CJK 2-column width and backspace handling (`go-runewidth`)
+- **Guest + Member + SSH Public Key Auto-Login (`1 Account : N PCs`)**:
+  - Instant guest access (`Enter` or `guest`)
+  - Automatic SSH public-key authentication (`1 PC = 1 Account`, multi-device linking via `6 → 4`)
+  - Password fallback (`bcrypt`) with 5-attempt lockout, progressive backoff, timing-attack mitigation, and per-IP concurrent connection limits
+- **User-Created Channels & Delegation**: Channel Owners and Moderators can pin notices (`/notice`), delete posts/comments (`/del`), manage moderators (`/manage`), and issue channel bans (`/ban`)
+- **Live Chat Hub & Direct Messages**: Go goroutine/channel-based real-time chat (`/who`, `/rooms`, `/join`, `/mkroom`, `/invite`, `/report`, `/leave`) plus persistent 1:1 DMs (`dm`)
+- **Multi-Language (`embed.FS` JSON i18n)**: Built-in `ko`, `en`, and `ja` catalogs with runtime `lang` switching and zero-friction open-source locale contributions
+- **Moderation & Abuse Prevention**:
+  - Two-tier bans (channel bans + report-threshold global bans using `HMAC-SHA256` IP hashes — **no plaintext IPs stored by default**)
+  - Sliding-window rate limiting, consecutive duplicate flood guard, PII auto-blocking, and configurable spam keyword filtering
+- **Optional Encrypted Audit Logging**: When `BBS_AUDIT_LOG_ENABLED=true`, connection/post/comment/chat IPs are encrypted with `AES-256-GCM`, auto-purged after `BBS_AUDIT_RETENTION_DAYS` (default 90 days), and decryptable only offline on the server host via `--audit-export`
+- **Single Binary + Pure Go SQLite**: Uses `modernc.org/sqlite` — builds cleanly without CGO/GCC
 
-## 빠른 시작
+## Quick Start
 
-### 1. 로컬 실행 (Go 1.24+ / Go 1.27)
+### 1. Run Locally (Go 1.24+)
 
 ```bash
 cp .env.example .env
-# .env 에서 BBS_IP_HASH_SECRET 을 무작위 문자열로 변경 권장
+# Recommended: set a random BBS_IP_HASH_SECRET in .env
 go run ./cmd/bbs-server
 ```
 
-새 터미널에서 접속:
+Connect from another terminal:
 
 ```bash
 ssh -p 2222 localhost
 ```
 
-### 2. 단일 바이너리 빌드
+### 2. Build Single Binary
 
 ```bash
 go build -o bbs-server ./cmd/bbs-server
 ./bbs-server
 ```
 
-### 3. Docker 실행
+### 3. Run with Docker
 
 ```bash
 docker build -t dialup-bbs .
@@ -140,56 +135,61 @@ docker run -d \
   dialup-bbs
 ```
 
-## 환경 변수 (`.env`)
+## Environment Variables (`.env`)
 
-| 변수명 | 기본값 | 설명 |
+| Variable | Default | Description |
 | :--- | :--- | :--- |
-| `BBS_ADDR` | `:2222` | SSH 서버 리슨 주소 |
-| `BBS_HOST_KEY_PATH` | `./data/ssh_host_key` | SSH 호스트 키 경로 (최초 실행 시 자동 생성) |
-| `BBS_DB_PATH` | `./data/bbs.db` | SQLite 데이터베이스 파일 경로 |
-| `BBS_IP_HASH_SECRET` | `dev-secret-change-me` | IP 해시용 `HMAC-SHA256` 비밀키 |
-| `BBS_REPORT_THRESHOLD` | `3` | 24시간 내 전체 자동 차단 누적 신고자 수 |
-| `BBS_BAN_HOURS` | `24` | 자동 차단 및 기본 채널 차단 유지 시간(시간) |
-| `BBS_OWNER_ADMIN` / `BBS_ADMIN_USERS` | *(빈 값)* | 단독 운영자 ID (`BBS_OWNER_ADMIN` 우선 적용, 1명만 권한 부여) |
-| `BBS_OPERATOR_CONTACT` | `operator@example.com` | 약관/개인정보처리방침·임시조치 문의 연락처 |
-| `BBS_AUDIT_LOG_ENABLED` | `false` | `true` 시 로그인·글·댓글·채팅 IP를 AES-256-GCM 암호화 저장 |
-| `BBS_AUDIT_ENC_KEY` | *(빈 값)* | 감사 로그 암·복호화 키 (`BBS_AUDIT_LOG_ENABLED=true` 시 필수) |
-| `BBS_AUDIT_RETENTION_DAYS` | `90` | 감사 로그 보관 일수 (경과 시 자동 삭제) |
-| `BBS_MAX_CONNS_PER_IP` | `5` | 동일 IP당 최대 동시 SSH 접속 수 (브루트포스/DoS 방어) |
-| `BBS_DEFAULT_LANG` | `ko` | 기본 UI 언어 코드 (`ko` / `en` / `ja`, `internal/i18n/locales/*.json` 확장 가능) |
+| `BBS_ADDR` | `:2222` | SSH server listen address |
+| `BBS_HOST_KEY_PATH` | `./data/ssh_host_key` | SSH host private key path (auto-generated on first run) |
+| `BBS_DB_PATH` | `./data/bbs.db` | SQLite database file path |
+| `BBS_IP_HASH_SECRET` | `dev-secret-change-me` | `HMAC-SHA256` secret for IP hashing |
+| `BBS_REPORT_THRESHOLD` | `3` | Distinct reporters within 24h required to trigger a global auto-ban |
+| `BBS_BAN_HOURS` | `24` | Default duration (hours) for auto-bans and channel bans |
+| `BBS_OWNER_ADMIN` / `BBS_ADMIN_USERS` | *(empty)* | Sole server owner admin ID (`BBS_OWNER_ADMIN` takes precedence; single owner only) |
+| `BBS_OPERATOR_CONTACT` | `operator@example.com` | Operator contact shown in `policy` (terms/privacy/takedown requests) |
+| `BBS_AUDIT_LOG_ENABLED` | `false` | When `true`, stores AES-256-GCM encrypted IP audit logs |
+| `BBS_AUDIT_ENC_KEY` | *(empty)* | Encryption/decryption key for audit logs (required when enabled) |
+| `BBS_AUDIT_RETENTION_DAYS` | `90` | Days to retain audit logs before automatic purge |
+| `BBS_MAX_CONNS_PER_IP` | `5` | Max concurrent SSH connections per IP (DoS/brute-force protection) |
+| `BBS_DEFAULT_LANG` | `ko` | Default UI language code (`ko` / `en` / `ja`, extensible via `internal/i18n/locales/*.json`) |
 
-## 주요 명령어
+## Command Reference
 
-- **로그인**: `Enter` 또는 `guest`(비회원) / `join`(회원가입) / `login` 또는 `<ID>`(회원 로그인) / `link <코드>`(새 PC 연동) / `lang [코드]`(언어 변경: `ko`/`en`/`ja`) / `policy`(약관·방침) / `x`(종료)
-- **메인 광장**: `1~6`(메뉴) / `#<번호>`·`read <번호>`(인기·최신·검색 글 바로 읽기) / `find <검색어>`(전체 글 검색) / `my`(내 글·댓글) / `dm`·`msg <@ID> <내용>`(1:1 쪽지) / `room [코드]`(비밀 대화방) / `chat <@ID>`(1:1 실시간 방) / `go <채널ID>`(채널 점프) / `lang [코드]`(언어 변경) / `login`·`logout`(계정 전환) / `policy`(약관) / `/admin`(운영자) / `t`(새로고침) / `h`(도움말) / `x`(`NO CARRIER` 종료)
-- **설정(`6`)**: `1`(닉네임) / `2`(테마) / `3`(즉시·모뎀 좌라라락 출력) / `4`(기기 관리: `code`, `bind`, `del`) / `5`(언어 변경)
-- **채널 게시판**: `<글번호>`(읽기) / `w`(글쓰기, `.` 입력 시 저장) / `find <검색어>`(채널 검색) / `chat`(채널 대화방) / `n`/`p`(페이지) / `r`(신고) / `b`/`t`(광장)
-- **글 상세**: `u`(추천·취소) / `c`(댓글) / `r`(신고) / (회원 본인) `e`(글 수정) / `d`(글 삭제) / `ec <댓글번호>`(댓글 수정) / `dc <댓글번호>`(댓글 삭제)
-- **주딱/파딱**: `/manage` / `/del <번호>` / `/notice <번호>` / `/ban <@ID|글번호>`
-- **서버 단독 운영자(Owner)**: `0`(광장) 또는 `/admin`(전용 대시보드: 신고 큐/금칙어/접속자 강퇴/블라인드) / `/blind <번호>` / `/unblind <번호>`
-- **실시간 대화방**: `/who` / `/rooms` / `/join <plaza|채널ID|비밀코드|@ID>` / `/mkroom [제목]` / `/invite <@ID>` / `/report <닉네임>` / `/leave`
+- **Login Screen**: `Enter` or `guest` (guest) · `join` (sign up) · `login` or `<ID>` (member login) · `link <code>` (link new PC) · `lang [code]` (switch language) · `policy` (terms/privacy) · `x` (quit)
+- **Main Plaza**: `1~6` (menu) · `#<id>` / `read <id>` (open post directly) · `find <keyword>` (global post search) · `my` (my posts & comments) · `dm` / `msg <@ID> <text>` (1:1 DM) · `room [code]` (secret chat room) · `chat <@ID>` (1:1 live chat) · `go <channel>` (jump to channel) · `lang [code]` (switch language) · `login` / `logout` · `policy` · `/admin` (owner) · `t` (refresh) · `h` (help) · `x` (`NO CARRIER` disconnect)
+- **Settings (`6`)**: `1` (nickname) · `2` (theme) · `3` (instant / dial-up typewriter output) · `4` (SSH device management: `code`, `bind`, `del`) · `5` (language)
+- **Channel Board**: `<post-id>` (read) · `w` (write post; `.` to publish) · `find <keyword>` (channel search) · `chat` (channel chat room) · `n` / `p` (next/prev page) · `r` (report) · `b` / `t` (back to plaza)
+- **Post View**: `u` (upvote/unvote) · `c` (comment) · `r` (report) · (author) `e` (edit post) · `d` (delete post) · `ec <comment-id>` (edit comment) · `dc <comment-id>` (delete comment)
+- **Channel Owner / Moderator**: `/manage` · `/del <id>` · `/notice <id>` · `/ban <@ID|post-id>`
+- **Server Owner Admin**: `0` (Main Plaza) or `/admin` (Admin Console) · `/blind <id>` · `/unblind <id>`
+- **Live Chat**: `/who` · `/rooms` · `/join <plaza|channel|secret-code|@ID>` · `/mkroom [title]` · `/invite <@ID>` · `/report <nick>` · `/leave`
 
-## 모바일 접속 및 전용 앱 (`mobile/`)
+## Mobile Access & Dedicated App (`mobile/`)
 
-- **모바일 세로 폭 대응**: 서버가 최소 `36 cols` 세로 화면까지 1줄 요약 모드로 자동 축소 렌더링합니다.
-- **기존 SSH 앱 접속**: 폰에 Termius/Termux 설치 후 같은 Wi-Fi 또는 서버 IP(`2222` 포트)로 바로 접속 가능합니다.
-- **전용 레트로 SSH 앱 (`mobile/`)**: `dartssh2` + `xterm` 기반 Flutter 클라이언트로, **별도 주소 입력 없이 빌드 시 지정된 서버(`--dart-define=BBS_HOST/BBS_PORT`)로 실행 즉시 자동 접속**하며 Ed25519 키 자동 생성(자동 로그인 연동)과 모바일 퀵 버튼 바(`↵`, `t`, `b`, `#`, `go `, `1~6`, `w`, `chat`)를 제공합니다.
-- **로컬 Android SDK 없이 APK 받기**: GitHub Repository Variables(`BBS_HOST`, `BBS_PORT`) 설정 후 푸시하면 [mobile-build.yml](.github/workflows/mobile-build.yml) 워크플로가 `dialup-bbs-mobile-apk`(`app-release.apk`)를 자동 빌드합니다.
+- **Narrow Portrait Layout**: Automatically adapts down to `36 cols` for mobile portrait screens.
+- **Any SSH Client**: Connect immediately from Termius, Termux, or any mobile SSH app on port `2222`.
+- **Dedicated Flutter SSH Client (`mobile/`)**: Built with `dartssh2` + `xterm`, auto-connects to the server baked in at build time (`--dart-define=BBS_HOST/BBS_PORT`), generates an Ed25519 key for auto-login, and provides quick-action terminal buttons (`↵`, `t`, `b`, `#`, `go `, `1~6`, `w`, `chat`).
+- **CI APK Builds**: Set GitHub Repository Variables (`BBS_HOST`, `BBS_PORT`) and push to trigger [mobile-build.yml](.github/workflows/mobile-build.yml) for automatic `app-release.apk` builds.
 
-## 감사 로그 오프라인 조회 (서버 호스트 전용)
+## Offline Audit Export (Server Host Only)
 
-수사기관 영장 등 적법한 협조 요청이 있을 때만 서버 로컬에서 복호화 조회할 수 있습니다(SSH 화면에서는 복호화 불가):
+Audit logs cannot be decrypted over SSH. For lawful compliance requests, decrypt locally on the server host:
 
 ```bash
 ./bbs-server --audit-export --audit-limit 50
 ./bbs-server --audit-export --audit-post-id 12
 ```
 
-## 다국어(i18n) 확장하기
+## Contributing New Languages (i18n)
 
-`internal/i18n/locales/` 디렉터리의 JSON 번역 파일을 바이너리에 `embed.FS`로 내장합니다 (`ko.json`, `en.json`, `ja.json` 기본 포함).
-새 언어를 추가하려면 `internal/i18n/locales/<언어코드>.json` (예: `es.json`) 파일을 추가하고 `"lang.name"` 과 모든 키를 채운 뒤 빌드하면 `lang` 명령 및 `BBS_DEFAULT_LANG`에 자동 반영됩니다.
+Translation files under `internal/i18n/locales/` are embedded into the binary via `embed.FS` (`ko.json`, `en.json`, `ja.json` included by default).
 
-## 라이선스
+To add a new language:
+1. Copy `internal/i18n/locales/en.json` to `internal/i18n/locales/<lang-code>.json` (e.g., `es.json`, `de.json`, `fr.json`).
+2. Translate `"lang.name"` and all message keys, keeping `printf` format verbs (`%s`, `%d`) in the same order.
+3. Run `go test ./internal/i18n/...` to verify key and format-verb parity.
+4. Rebuild — the new locale automatically appears in `lang` and `BBS_DEFAULT_LANG`.
+
+## License
 
 [MIT License](LICENSE)
