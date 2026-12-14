@@ -1,0 +1,17 @@
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+*.exe
+/bbs-server
+
+# Flutter mobile generated / build outputs
+mobile/.dart_tool/
+mobile/build/
+mobile/dist/
+mobile/android/
+mobile/ios/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/pubspec.lock
