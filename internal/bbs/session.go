@@ -1032,7 +1032,7 @@ func (s *sessionState) runMainMenu() bool {
 
 		if lower == "chat" || strings.HasPrefix(lower, "chat ") {
 			if len(cmd) <= 5 {
-				s.setFlash(s.theme.Muted("[안내] 1:1 방은 'chat @회원ID', 비밀방은 'room', 전체 광장은 '4' 를 입력하세요."))
+				s.setFlash(s.theme.Muted(s.t("plaza.chat_hint")))
 				renderActive(false)
 				continue
 			}
@@ -1060,7 +1060,7 @@ func (s *sessionState) runMainMenu() bool {
 			}
 			postID, numErr := strconv.ParseInt(rawID, 10, 64)
 			if numErr != nil || postID <= 0 {
-				s.setFlash(s.theme.Error("[안내] #<글번호> 또는 read <글번호> 형식으로 입력하세요. (예: #2)"))
+				s.setFlash(s.theme.Error(s.t("plaza.read_hint")))
 				renderActive(false)
 				continue
 			}
@@ -1133,7 +1133,7 @@ func (s *sessionState) runMainMenu() bool {
 			activeView = "menu"
 			s.renderMainMenu(false)
 		case "4":
-			exitNow, err := s.runChatRoom("plaza", "전체 실시간 광장")
+			exitNow, err := s.runChatRoom("plaza", s.t("plaza.chat_title"))
 			if err != nil {
 				if errors.Is(err, terminal.ErrInterrupted) {
 					terminal.PlayDisconnect(s.rw, s.theme)
@@ -1332,15 +1332,15 @@ func (s *sessionState) createChannelFlow() (string, error) {
 	s.writeln(s.theme.Header(s.t("channel.create_title")))
 	s.writeln(s.theme.Divider(cw))
 
-	slug, err := s.lr.ReadLine(s.theme.Prompt("채널 ID (영문소문자/숫자/-/_ 2~20자) >> "))
+	slug, err := s.lr.ReadLine(s.theme.Prompt(s.t("channel.create_slug_prompt")))
 	if err != nil {
 		return "", err
 	}
-	name, err := s.lr.ReadLine(s.theme.Prompt("채널 이름 (예: 야구갤러리) >> "))
+	name, err := s.lr.ReadLine(s.theme.Prompt(s.t("channel.create_name_prompt")))
 	if err != nil {
 		return "", err
 	}
-	desc, err := s.lr.ReadLine(s.theme.Prompt("한 줄 소개 >> "))
+	desc, err := s.lr.ReadLine(s.theme.Prompt(s.t("channel.create_desc_prompt")))
 	if err != nil {
 		return "", err
 	}
@@ -1354,7 +1354,7 @@ func (s *sessionState) createChannelFlow() (string, error) {
 	msg := fmt.Sprintf("'%s' (/%s) 채널이 개설되었습니다! [주딱: @%s]", ch.Name, ch.Slug, ch.OwnerUsername)
 	s.writeln(s.theme.Success(msg))
 
-	jump, err := s.lr.ReadLine(s.theme.Prompt("지금 바로 입장하시겠습니까? (y/n) >> "))
+	jump, err := s.lr.ReadLine(s.theme.Prompt(s.t("channel.create_jump_prompt")))
 	if err != nil {
 		return "", err
 	}
@@ -1536,29 +1536,27 @@ func (s *sessionState) showHelp(instant bool) {
 		s.theme.Divider(cw),
 	}
 	body := []string{
-		"  1 ~ 6          : 메인 메뉴 항목 선택",
-		"  #<번호>        : 인기/최신/검색 글 바로 읽기 (예: #2, read 2)",
-		"  find <키워드>  : 전체 게시글 제목/내용 검색 (채널 내에서도 가능)",
-		"  my             : (회원) 내가 쓴 글 · 댓글 모아보기",
-		"  dm             : (회원) 1:1 쪽지함 열기 (빠른 전송: msg <@ID> <내용>)",
-		"  room [코드]    : 초대코드 비밀 대화방 개설 또는 입장 (비밀번호 선택)",
-		"  chat <@회원ID> : (회원) 지정 상대와 1:1 실시간 대화방 입장",
-		"  go <채널ID>    : 해당 채널로 즉시 이동 (예: go dev)",
-		"  lang [코드]    : 언어 전환 (" + strings.Join(i18n.Available(), " / ") + ")",
-		"  login / logout : 회원 로그인 / 로그아웃",
-		"  policy         : 이용약관 · 개인정보처리방침 · 임시조치 안내",
-		"  t              : 메인 광장 화면 다시 보기",
-		"  h              : 도움말",
-		"  x              : 모뎀 접속 종료 (NO CARRIER)",
+		s.t("help.line_1"),
+		s.t("help.line_2"),
+		s.t("help.line_3"),
+		s.t("help.line_4"),
+		s.t("help.line_5"),
+		s.t("help.line_6"),
+		s.t("help.line_7"),
+		s.t("help.line_8"),
+		s.t("help.line_9", strings.Join(i18n.Available(), " / ")),
+		s.t("help.line_10"),
+		s.t("help.line_11"),
+		s.t("help.line_12"),
 	}
 	if s.isAdmin() {
-		body = append(body, s.theme.Accent("  /admin         : 서버 최고관리자 콘솔 (임시조치/전체차단/감사로그)"))
+		body = append(body, s.theme.Accent(s.t("help.line_admin")))
 	}
 	if !s.isGuest && s.username != "" {
-		body = append(body, s.theme.Muted("  * 글 상세에서 'u'를 입력하면 게시글 추천/취소가 가능합니다."))
+		body = append(body, s.theme.Muted(s.t("help.tip_like")))
 	}
 	footer := []string{
-		s.theme.Muted("  " + terminal.FitWidth("t(메인 광장) | find | my | dm | 1~6(메뉴) | go <채널ID> | x", cw-2)),
+		s.theme.Muted("  " + terminal.FitWidth(s.t("help.footer"), cw-2)),
 	}
 	s.renderPage(header, body, footer, instant)
 }
@@ -1627,7 +1625,7 @@ func (s *sessionState) renderMyActivity(instant bool) {
 		}
 	}
 	footer := []string{
-		s.theme.Muted("  " + terminal.FitWidth("#<번호>(해당 글 바로 열기) | t(메인 광장) | dm(쪽지) | x(종료)", cw-2)),
+		s.theme.Muted("  " + terminal.FitWidth(s.t("activity.footer"), cw-2)),
 	}
 	body = fitVisibleBody(body, h-len(header)-len(footer)-4)
 	s.renderPage(header, body, footer, instant)
@@ -1643,29 +1641,29 @@ func (s *sessionState) showPolicy(waitEnter bool, instantOpt ...bool) error {
 		}
 		var body []string
 		body = append(body,
-			"  1. 수집 항목 및 목적",
-			"     - 회원: ID, 비밀번호(bcrypt 해시), 닉네임, 설정값, 등록 PC SSH 키 지문",
-			"     - 비회원/공통: 악성 이용 방지용 IP 단방향 해시(HMAC-SHA256)",
-			"  2. 접속 로그 보관 정책",
+			s.t("policy.sec1_title"),
+			s.t("policy.sec1_member"),
+			s.t("policy.sec1_guest"),
+			s.t("policy.sec2_title"),
 		)
 		if s.app.AuditCipher != nil {
-			for _, ln := range wrapText(fmt.Sprintf("- 관계 법령(통신비밀보호법 등) 및 수사 협조를 위해 작성·접속 IP를 AES-256 암호화 보관 후 %d일 경과 시 자동 파기합니다.", s.app.AuditRetentionDays), cw-6) {
+			for _, ln := range wrapText(s.t("policy.sec2_audit", s.app.AuditRetentionDays), cw-6) {
 				body = append(body, s.theme.Accent("     "+ln))
 			}
 		} else {
-			body = append(body, s.theme.Muted("     - 본 서버는 원본 IP를 저장하지 않는 해시 전용 모드로 운영 중입니다."))
+			body = append(body, s.theme.Muted(s.t("policy.sec2_hash")))
 		}
-		body = append(body, "  3. 권리침해 게시물 임시조치 (정보통신망법 제44조의2)")
-		for _, ln := range wrapText("- 명예훼손·사생활 침해 등 권리침해 신고 시 운영자가 최대 30일간 임시조치(블라인드)할 수 있습니다.", cw-6) {
+		body = append(body, s.t("policy.sec3_title"))
+		for _, ln := range wrapText(s.t("policy.sec3_body"), cw-6) {
 			body = append(body, "     "+ln)
 		}
 		body = append(body,
-			"  4. 운영자 / 개인정보보호 및 권리침해 문의처",
-			"     - 연락처: "+s.theme.Accent(s.app.OperatorContact),
+			s.t("policy.sec4_title"),
+			s.t("policy.sec4_contact")+s.theme.Accent(s.app.OperatorContact),
 		)
 
 		if !waitEnter {
-			footer := []string{s.theme.Muted("  t(메인 광장) | 1~6(메뉴) | x(종료)")}
+			footer := []string{s.theme.Muted(s.t("policy.footer"))}
 			s.renderPage(header, body, footer, instant)
 			return nil
 		}

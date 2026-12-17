@@ -122,7 +122,7 @@ func (s *sessionState) renderDirectMessages(tab string, instant bool) {
 	if err != nil {
 		body = append(body, s.theme.Error("  [오류] 쪽지 조회 실패: "+err.Error()))
 	} else if len(msgs) == 0 {
-		body = append(body, s.theme.Muted("  표시할 쪽지가 없습니다. 'w' 로 새 쪽지를 보내보세요."))
+		body = append(body, s.theme.Muted(s.t("dm.empty")))
 	} else {
 		previewBudget := cw - 36
 		if cw < 54 {
@@ -135,15 +135,15 @@ func (s *sessionState) renderDirectMessages(tab string, instant bool) {
 			mark := "    "
 			if tab != "sent" {
 				if m.IsRead {
-					mark = s.theme.Muted("[읽음]")
+					mark = s.theme.Muted(s.t("dm.mark_read"))
 				} else {
-					mark = s.theme.Accent("[새글]")
+					mark = s.theme.Accent(s.t("dm.mark_new"))
 				}
 			}
 			peer := "@" + m.SenderUsername
 			if tab == "sent" {
 				peer = "@" + m.RecipientUsername
-				mark = s.theme.Muted("[보냄]")
+				mark = s.theme.Muted(s.t("dm.mark_sent"))
 			}
 			if cw < 54 {
 				body = append(body, fmt.Sprintf("  #%-3d %s %s %s",
@@ -161,7 +161,7 @@ func (s *sessionState) renderDirectMessages(tab string, instant bool) {
 	}
 
 	footer := []string{
-		s.theme.Muted("  " + terminal.FitWidth("번호(읽기) | w(쓰기) | send <@ID> <내용> | in/sent(전환) | d <번호> | b/t(광장)", cw-2)),
+		s.theme.Muted("  " + terminal.FitWidth(s.t("dm.footer"), cw-2)),
 	}
 	body = fitVisibleBody(body, h-len(header)-len(footer)-4)
 	s.renderPage(header, body, footer, instant)
@@ -177,10 +177,10 @@ func (s *sessionState) viewDirectMessage(msgID int64) (bool, error) {
 		}
 		cw, _ := s.termSize()
 		header := []string{
-			s.bannerLine(fmt.Sprintf("  === 쪽지 #%d ===", dm.ID), cw),
-			s.theme.Muted(fmt.Sprintf("  보낸사람: %s (@%s) -> 받는사람: %s (@%s)",
+			s.bannerLine(s.t("dm.view_title", dm.ID), cw),
+			s.theme.Muted(s.t("dm.view_from_to",
 				dm.SenderNick, dm.SenderUsername, dm.RecipientNick, dm.RecipientUsername)),
-			s.theme.Muted("  보낸시각: " + dm.CreatedAt.Format("2006-01-02 15:04")),
+			s.theme.Muted(s.t("dm.view_time") + dm.CreatedAt.Format("2006-01-02 15:04")),
 			s.theme.Divider(cw),
 		}
 		var body []string
@@ -188,12 +188,12 @@ func (s *sessionState) viewDirectMessage(msgID int64) (bool, error) {
 			body = append(body, "  "+ln)
 		}
 		footer := []string{
-			s.theme.Muted("  r(답장) | d(삭제) | b(쪽지 목록) | x(종료)"),
+			s.theme.Muted(s.t("dm.view_footer")),
 		}
 		s.renderPage(header, body, footer, instant)
 		instant = false
 
-		raw, err := s.lr.ReadLine(s.theme.Prompt(fmt.Sprintf("[쪽지 #%d] >> ", dm.ID)))
+		raw, err := s.lr.ReadLine(s.theme.Prompt(s.t("dm.view_prompt", dm.ID)))
 		if err != nil {
 			if errors.Is(err, terminal.ErrResized) {
 				instant = true

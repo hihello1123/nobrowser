@@ -5,6 +5,10 @@ data/
 *.db-shm
 *.exe
 /bbs-server
+bbs-server-linux
+cert/
+*.key
+*.pem
 
 # Flutter mobile generated / build outputs
 mobile/.dart_tool/

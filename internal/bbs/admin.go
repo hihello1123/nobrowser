@@ -36,21 +36,21 @@ func (s *sessionState) runAdminConsole() error {
 			body = append(body, s.theme.Error("  현황 조회 실패: "+statsErr.Error()))
 		} else {
 			body = append(body,
-				fmt.Sprintf("  현황: 회원 %d명 | 채널 %d개 | 글 %d건 | 댓글 %d건 | 실시간 접속 %d명",
+				s.t("admin.stats_1",
 					stats.Users, stats.Channels, stats.Posts, stats.Comments, online),
-				fmt.Sprintf("  보안: 24h 신고 %d건 | 전체차단 %d건 | 금칙어 %d개 | 감사로그 %d건",
+				s.t("admin.stats_2",
 					stats.Reports24h, stats.ActiveBans, stats.BlockedTerms, stats.AuditLogCount),
 			)
 		}
 		body = append(body,
-			s.theme.Muted("  자동방어: 개인정보(주민/폰번호) 차단 ON | 연속동일도배 차단 ON | 1인 운영자 전용"),
+			s.theme.Muted(s.t("admin.autoguard")),
 			s.theme.Divider(cw),
-			"  1. 신고 대기열 조회 및 즉시 조치 (블라인드/삭제/차단)",
-			"  2. 스팸 금칙어 관리 (자동 차단 키워드 추가·삭제)",
-			"  3. 게시글 임시조치(블라인드) / 해제 / 강제 삭제",
-			"  4. 전체 차단(Global Ban) 목록 및 해제",
-			"  5. 실시간 접속자 관리 및 강제 종료 (Kick / Ban)",
-			"  6. 암호화 감사 로그 현황 및 만료 정리",
+			s.t("admin.menu_1"),
+			s.t("admin.menu_2"),
+			s.t("admin.menu_3"),
+			s.t("admin.menu_4"),
+			s.t("admin.menu_5"),
+			s.t("admin.menu_6"),
 		)
 		footer := []string{
 			s.theme.Muted("  " + terminal.FitWidth(s.t("admin.footer"), cw-2)),

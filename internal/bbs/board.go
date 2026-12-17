@@ -348,20 +348,20 @@ func (s *sessionState) renderChannelBoard(ch *store.Channel, role string, page i
 		mgrText = "@" + strings.Join(ch.Managers, ", @")
 	}
 
-	infoLine := fmt.Sprintf("  주딱: @%s  |  파딱: %s%s", ch.OwnerUsername, terminal.FitWidth(mgrText, cw-32), roleBadge)
+	infoLine := s.t("channel.owner_info", ch.OwnerUsername, terminal.FitWidth(mgrText, cw-32), roleBadge)
 	if cw < 54 {
-		infoLine = terminal.FitWidth(fmt.Sprintf("  주딱:@%s | 파딱:%s", ch.OwnerUsername, mgrText), cw-12) + roleBadge
+		infoLine = terminal.FitWidth(s.t("channel.owner_info_compact", ch.OwnerUsername, mgrText), cw-12) + roleBadge
 	}
 	header := []string{
 		s.bannerLine(s.t("channel.board_banner", ch.Name, ch.Slug), cw),
 		infoLine,
-		s.theme.Muted("  소개: " + terminal.FitWidth(ch.Description, cw-8)),
+		s.theme.Muted(s.t("channel.desc_prefix") + terminal.FitWidth(ch.Description, cw-8)),
 		s.theme.Divider(cw),
 	}
 
 	var body []string
 	if len(posts) == 0 {
-		body = append(body, s.theme.Muted("  등록된 게시글이 없습니다. 'w' 를 입력해 첫 글을 남겨보세요."))
+		body = append(body, s.theme.Muted(s.t("channel.empty_posts")))
 	} else {
 		compact := cw < 54
 		titleBudget := cw - 38
@@ -413,14 +413,14 @@ func (s *sessionState) renderChannelBoard(ch *store.Channel, role string, page i
 	}
 
 	footer := []string{
-		s.theme.Muted("  " + terminal.FitWidth(fmt.Sprintf("페이지 %d/%d (총 %d건) | 번호(읽기) w(쓰기) find(검색) chat n/p r b/t",
+		s.theme.Muted("  " + terminal.FitWidth(s.t("channel.board_footer",
 			page, totalPages, total), cw-2)),
 	}
 	if role == "owner" || role == "manager" {
-		footer = append(footer, s.theme.Muted("  "+terminal.FitWidth("관리자 명령: /manage | /del <글번호> | /notice <글번호> | /ban <@ID|글번호>", cw-2)))
+		footer = append(footer, s.theme.Muted("  "+terminal.FitWidth(s.t("channel.mod_footer"), cw-2)))
 	}
 	if s.isAdmin() {
-		footer = append(footer, s.theme.Muted("  "+terminal.FitWidth("운영자 명령: /blind <글번호> | /unblind <글번호>", cw-2)))
+		footer = append(footer, s.theme.Muted("  "+terminal.FitWidth(s.t("channel.admin_footer"), cw-2)))
 	}
 
 	maxBody := h - len(header) - len(footer) - 4
@@ -451,23 +451,23 @@ func (s *sessionState) composePost(ch *store.Channel) error {
 	}
 	title = strings.TrimSpace(title)
 	if title == "" {
-		s.setFlash(s.theme.Muted("작성이 취소되었습니다."))
+		s.setFlash(s.theme.Muted(s.t("channel.compose_cancelled")))
 		return nil
 	}
 
-	s.writeln(s.theme.Muted("본문을 입력하세요. (완료: '.' | 최대 120줄/8000자 | 취소: /cancel)"))
+	s.writeln(s.theme.Muted(s.t("channel.compose_guide")))
 	lines, _, canceled, err := s.readPostBodyLines(false)
 	if err != nil {
 		return err
 	}
 	if canceled {
-		s.setFlash(s.theme.Muted("작성이 취소되었습니다."))
+		s.setFlash(s.theme.Muted(s.t("channel.compose_cancelled")))
 		return nil
 	}
 
 	body := strings.TrimSpace(strings.Join(lines, "\n"))
 	if body == "" {
-		s.setFlash(s.theme.Error("본문이 비어 있어 저장하지 않았습니다."))
+		s.setFlash(s.theme.Error(s.t("channel.compose_empty")))
 		return nil
 	}
 	if reason := s.validateContent("post", title+"\n"+body, true); reason != "" {
@@ -549,7 +549,7 @@ func (s *sessionState) viewPost(ch *store.Channel, role string, postID int64) (b
 
 		header := []string{
 			fmt.Sprintf("  #%d %s%s", p.ID, noticeTag, s.theme.Header(terminal.FitWidth(p.Title, cw-14))),
-			s.theme.Muted(fmt.Sprintf("  작성자: %s  |  %s  |  추천: ★%d  |  댓글: %d%s",
+			s.theme.Muted(s.t("post.meta",
 				p.AuthorNick, p.CreatedAt.Format("2006-01-02 15:04"), p.LikeCount, len(comments), editedMark)),
 		}
 		if blinded {
@@ -563,9 +563,9 @@ func (s *sessionState) viewPost(ch *store.Channel, role string, postID int64) (b
 			body = append(body, "  "+ln)
 		}
 		body = append(body, s.theme.Divider(cw))
-		body = append(body, s.theme.Header(fmt.Sprintf("  댓글 (%d)", len(comments))))
+		body = append(body, s.theme.Header(s.t("post.comments_header", len(comments))))
 		if len(comments) == 0 {
-			body = append(body, s.theme.Muted("  등록된 댓글이 없습니다."))
+			body = append(body, s.theme.Muted(s.t("post.comments_empty")))
 		} else {
 			for _, c := range comments {
 				cmtEdited := ""
@@ -583,13 +583,13 @@ func (s *sessionState) viewPost(ch *store.Channel, role string, postID int64) (b
 		}
 
 		footer := []string{
-			s.theme.Muted("  c(댓글) | u(추천) | r(신고) | b(목록) | t(광장) | x(종료)"),
+			s.theme.Muted(s.t("post.footer")),
 		}
 		if isPostAuthor {
-			footer = append(footer, s.theme.Muted("  내 글: e(수정) | d(삭제)"))
+			footer = append(footer, s.theme.Muted(s.t("post.footer_author")))
 		}
 		if !s.isGuest {
-			footer = append(footer, s.theme.Muted("  내 댓글: ec <번호>(수정) | dc <번호>(삭제)"))
+			footer = append(footer, s.theme.Muted(s.t("post.footer_member")))
 		}
 		if canModerate {
 			modLine := "  관리: /del | /notice | /delc <번호>"

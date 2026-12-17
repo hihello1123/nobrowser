@@ -23,10 +23,10 @@ func (s *sessionState) renderChatChrome(title string) {
 	}
 
 	header := s.bannerLine("  "+title, cw)
-	sub := s.theme.Muted("  " + terminal.FitWidth("명령: /who /rooms /join <방|코드|@ID> /mkroom /invite <@ID> /leave", cw-2))
+	sub := s.theme.Muted("  " + terminal.FitWidth(s.t("chat.chrome_sub"), cw-2))
 	topDiv := s.theme.Divider(cw)
 	botDiv := s.theme.Divider(cw)
-	guide := s.theme.Muted("  " + terminal.FitWidth(fmt.Sprintf("메시지 입력 후 Enter | /leave(나가기) | /help(도움말) | %d cols", cw+1), cw-2))
+	guide := s.theme.Muted("  " + terminal.FitWidth(s.t("chat.chrome_guide", cw+1), cw-2))
 
 	s.writef("\x1b[r\x1b[2J\x1b[H%s\r\n%s\r\n%s\x1b[%d;1H%s\r\n%s\x1b[4;%dr\x1b[%d;1H",
 		header, sub, topDiv, h-2, botDiv, guide, h-3, h,
